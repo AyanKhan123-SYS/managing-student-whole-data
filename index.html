@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Record Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f2f2f2;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input, button {
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 95%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background-color: #fff;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .good {
+            color: green;
+            font-weight: bold;
+        }
+
+        .average {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .poor {
+            color: red;
+            font-weight: bold;
+        }
+
+        .delete {
+            background-color: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .attach {
+            text-decoration: none;
+            color: #2980b9;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Student Record Management System</h1>
+
+<form id="studentForm">
+    <input type="text" id="roll" placeholder="Roll Number" required>
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="text" id="dept" placeholder="Department" required>
+    <input type="number" id="marks" placeholder="Marks" required>
+    <button type="submit">Add Student</button>
+</form>
+
+<table id="studentTable">
+    <thead>
+        <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Marks</th>
+            <th>Performance</th>
+            <th>Attachment</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <!-- Records appear here -->
+    </tbody>
+</table>
+
+<script>
+    let students = JSON.parse(localStorage.getItem('students')) || [];
+
+    const form = document.getElementById('studentForm');
+    const tableBody = document.querySelector('#studentTable tbody');
+
+    function getPerformance(marks) {
+        if (marks >= 80) return { text: "Excellent", class: "good" };
+        if (marks >= 60) return { text: "Good", class: "average" };
+        return { text: "Needs Improvement", class: "poor" };
+    }
+
+    function renderTable() {
+        tableBody.innerHTML = '';
+
+        students.forEach((student, index) => {
+            const perf = getPerformance(student.marks);
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${student.roll}</td>
+                <td>${student.name}</td>
+                <td>${student.dept}</td>
+                <td>${student.marks}</td>
+                <td class="${perf.class}">${perf.text}</td>
+                <td><a href="#" class="attach">View</a></td>
+                <td>
+                    <button class="delete" onclick="deleteStudent(${index})">Delete</button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    function deleteStudent(index) {
+        students.splice(index, 1);
+        localStorage.setItem('students', JSON.stringify(students));
+        renderTable();
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const roll = document.getElementById('roll').value.trim();
+        const name = document.getElementById('name').value.trim();
+        const dept = document.getElementById('dept').value.trim();
+        const marks = parseInt(document.getElementById('marks').value);
+
+        if (roll && name && dept && !isNaN(marks)) {
+            students.push({ roll, name, dept, marks });
+            localStorage.setItem('students', JSON.stringify(students));
+            renderTable();
+            form.reset();
+        }
+    });
+
+    renderTable();
+</script>
+
+</body>
+</html>
